@@ -162,6 +162,41 @@ fn xt3_discovery_inputs_release_the_x_t3_buttons() {
     }
 }
 
+/// PLAY and DELETE have no body connection, but their X-T3 5.11 scanner rows
+/// read a GPIO pad pressed while low (the row's upper level, as on Fn1's row
+/// for the declared active-low GPIO 0.14), and the reset levels hold those
+/// pads high.
+#[test]
+fn xt3_reset_levels_release_the_play_and_delete_scanner_pads() {
+    let selection = fujimod_catalog::ReferenceCatalog::bundled()
+        .unwrap()
+        .resolve_firmware("xt3-511")
+        .unwrap();
+    let ids = selection.control_ids.expect("X-T3 5.11 control IDs");
+    let levels = resting("xt3")
+        .gpio_input
+        .expect("declared GPIO levels")
+        .levels;
+    for (key, port, pin) in [
+        ("FUNCTION", 0u64, 14u64),
+        ("K_PLAY", 8, 6),
+        ("DELETE", 8, 5),
+    ] {
+        let witness = ids["inputs"]
+            .as_array()
+            .expect("control ID inputs")
+            .iter()
+            .find(|input| input["debug_key"] == key && input["target"]["kind"] == "control")
+            .map(|input| &input["scanner"]["witness"])
+            .unwrap_or_else(|| panic!("{key} has a scanner row"));
+        assert_eq!(witness["input_kind"], "kind_2", "{key} reads a GPIO pad");
+        assert_eq!(witness["source"].as_u64(), Some(port << 16 | pin));
+        assert_eq!(witness["upper"], 0, "{key} reads pressed while low");
+        let level = levels.get(port as usize).copied().unwrap_or(0);
+        assert_ne!(level >> pin & 1, 0, "{key} reads pressed at reset");
+    }
+}
+
 #[test]
 fn xt3_raw_conversion_declares_storage_channel_one_as_linked() {
     let linked = resting("xt3")

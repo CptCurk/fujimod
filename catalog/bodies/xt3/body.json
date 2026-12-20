@@ -40,7 +40,7 @@
         ]
       },
       "gpio_input": {
-        "basis": "Every button the X-T3 body declares on an active-low GPIO pad reads released (pin high): shutter S1 and S2 (port 0 bits 0 and 1), the rear command dial push (port 0 bit 13), Fn1 (port 0 bit 14), the front command dial push (port 2 bit 2) and Fn2 (port 2 bit 13). The dial and button pads used to read 0, so in emulation the firmware saw the rear dial pushed from power-on and a rear-dial step opened the magnified view (focus check) instead of only changing the shutter speed. The other bits are 0 as before; they are not measured on an X-T3.",
+        "basis": "Every button the X-T3 body declares on an active-low GPIO pad reads released (pin high): shutter S1 and S2 (port 0 bits 0 and 1), the rear command dial push (port 0 bit 13), Fn1 (port 0 bit 14), the front command dial push (port 2 bit 2) and Fn2 (port 2 bit 13). The dial and button pads used to read 0, so in emulation the firmware saw the rear dial pushed from power-on and a rear-dial step opened the magnified view (focus check) instead of only changing the shutter speed. The PLAY and DELETE buttons, which the body does not declare as connections yet, read released as well (port 8 bits 6 and 5): their scanner rows 14 and 15 (control-ids.generated.json) read GPIO 8.6 and 8.5 pressed while low, the same polarity as Fn1's row on GPIO 0.14. With port 8 at 0, an emulated boot reaches the REC screen with DELETE's row reading pressed (stable byte 1); with both bits high it reads released. The other bits are 0 as before; they are not measured on an X-T3.",
         "levels": [
           24579,
           0,
@@ -50,7 +50,7 @@
           0,
           0,
           0,
-          0,
+          96,
           0,
           0,
           0,
